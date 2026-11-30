@@ -50,5 +50,13 @@ export const CLIENTS = [
         logo: '/images/clients/swabefoodtruck.png',
         width: 1400,
         height: 1185
+    },
+    {
+        name: 'Sariling Atin',
+        href: 'https://www.sarilingatinnyc.com/',
+        about: 'Website for a Filipino restaurant and grocery in Elmhurst, Queens',
+        logo: '/images/clients/sarilingatin.png',
+        width: 1000,
+        height: 192
     }
 ];

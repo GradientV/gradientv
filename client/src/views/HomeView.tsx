@@ -1,7 +1,7 @@
 // the home page: the logo and the slogan up front, the packages, the client
 // portal, the client tiles, what's coming next, the common questions, and the contact band
 import { Link } from 'react-router';
-import ClientGrid from '../components/ClientGrid';
+import ClientCarousel from '../components/ClientCarousel';
 import ContactBand from '../components/ContactBand';
 import NightBand from '../components/NightBand';
 import PackageGrid from '../components/PackageGrid';
@@ -125,10 +125,7 @@ export default function HomeView() {
 
             {/* ---------- clients ---------- */}
             <section id="clients" className="wrap pt-24 pb-14 md:pt-32 md:pb-16">
-                <SectionHeader title={t.home.clientsLabel} />
-                <div className="mt-10">
-                    <ClientGrid />
-                </div>
+                <ClientCarousel />
             </section>
 
             {/* ---------- coming next: the newsletter and courses ----------

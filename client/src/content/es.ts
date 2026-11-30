@@ -81,6 +81,7 @@ const es: Content = {
             }
         },
         clientsLabel: 'Clientes',
+        carousel: { previous: 'Cliente anterior', next: 'Cliente siguiente', pause: 'Pausar', play: 'Reproducir' },
         // the small "coming next" section on the home page. the button opens an email to us
         learn: {
             heading: 'Próximamente',

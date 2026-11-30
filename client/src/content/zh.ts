@@ -81,6 +81,7 @@ const zh: Content = {
             }
         },
         clientsLabel: '客户',
+        carousel: { previous: '上一个客户', next: '下一个客户', pause: '暂停', play: '播放' },
         // the small "coming next" section on the home page. the button opens an email to us
         learn: {
             heading: '即将推出',

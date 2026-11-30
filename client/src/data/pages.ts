@@ -24,7 +24,7 @@ export const LOCALES: ReadonlyArray<{ code: LocaleCode; base: string }> = [
 const ALL = LOCALES.map((locale) => locale.code);
 
 const PAGE_LIST = [
-    { id: 'home', path: '', locales: ALL, updated: '2026-11-21' },
+    { id: 'home', path: '', locales: ALL, updated: '2026-11-30' },
     // pick packages and send a plan request (POST /api/plan)
     { id: 'plan', path: '/plan', locales: ALL, updated: '2026-11-21' },
     { id: 'story', path: '/story', locales: ALL, updated: '2026-11-21' },

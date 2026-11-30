@@ -90,6 +90,7 @@ const en = {
             }
         },
         clientsLabel: 'Clients',
+        carousel: { previous: 'Previous client', next: 'Next client', pause: 'Pause', play: 'Play' },
         // the small "coming next" section on the home page. the button opens an email to us
         learn: {
             heading: 'Coming next',
