@@ -3,8 +3,8 @@
 // website sends things here gets two more cards under those
 //
 // the admin login (me) gets something else: the plan requests from the public site,
-// every client's requests in one list, and a menu to look at any client's portal the
-// way that client sees it
+// every client's requests in one list, the clients themselves (adding and removing
+// them), and a menu to look at any client's portal the way that client sees it
 //
 // the real protection is on the server (requireAuth). this page just doesn't
 // bother drawing itself for someone who isn't signed in, it sends them to the form
@@ -22,6 +22,7 @@ import { BUTTON_STYLES } from '../components/ui/ButtonLink';
 import Eyebrow from '../components/ui/Eyebrow';
 import { useAuth } from '../context/AuthContext';
 import { useLocale } from '../context/LocaleContext';
+import { useClients } from '../hooks/useClients';
 
 const CARD_CLASS = 'border border-line bg-paper-bright p-6 sm:p-8';
 
@@ -30,6 +31,8 @@ const CARD_CLASS = 'border border-line bg-paper-bright p-6 sm:p-8';
 // this card is about to show, after signing in. so someone reading the public site
 // never downloads a chart library they won't see
 const SiteStats = lazy(() => import('../components/portal/SiteStats'));
+// only the admin login ever draws this one, so nobody else downloads it
+const ClientManager = lazy(() => import('../components/portal/ClientManager'));
 
 // the cards a client sees. this gets used two ways:
 //   for the client who is signed in: account is theirs, and there's no viewAs
@@ -65,12 +68,57 @@ function ClientCards({ account, viewAs }: { account: AccountJSON; viewAs?: strin
     );
 }
 
+// what i see: my inbox and my clients, or one client's portal as they see it
+function AdminPortal() {
+    const { t } = useLocale();
+    const words = t.portal;
+
+    const { clients, error, put } = useClients();
+    // the client whose portal i'm looking at, or null for my own inbox
+    const [viewing, setViewing] = useState<ClientJSON | null>(null);
+    // goes up when a client is removed or restored, because their requests leave the inbox or come back to it
+    const [inboxVersion, setInboxVersion] = useState(0);
+
+    function handleChange(client: ClientJSON) {
+        const before = clients?.find((one) => one.id === client.id);
+        if (before && before.isRemoved !== client.isRemoved) setInboxVersion((version) => version + 1);
+        put(client);
+    }
+
+    return (
+        <>
+            <div className="mt-8">
+                <ClientPicker clients={clients} error={error} client={viewing} onPick={setViewing} />
+            </div>
+            {viewing === null ? (
+                // new leads first, then what existing clients asked for, then the clients themselves
+                <div className="mt-5 space-y-5">
+                    <PlanInbox />
+                    <RequestInbox key={inboxVersion} />
+                    <Suspense fallback={null}>
+                        <ClientManager clients={clients} loadError={error} onChange={handleChange} />
+                    </Suspense>
+                </div>
+            ) : (
+                <>
+                    <p role="status" className="mt-5 border border-line bg-paper-bright px-4 py-3 text-sm">
+                        {words.viewAs.noticeStart} <strong className="font-medium">{viewing.businessName}</strong> {words.viewAs.noticeEnd}
+                    </p>
+                    {/* key: picking a different client throws these cards away and builds fresh
+                        ones, so nothing from the last client lingers while the new one loads */}
+                    <div className="mt-5">
+                        <ClientCards key={viewing.id} account={viewing} viewAs={viewing.id} />
+                    </div>
+                </>
+            )}
+        </>
+    );
+}
+
 export default function PortalView() {
     const { t, to } = useLocale();
     const { account, status, signOut } = useAuth();
     const [isLeaving, setIsLeaving] = useState(false);
-    // admin only: the client whose portal i'm looking at, or null for my own inbox
-    const [viewing, setViewing] = useState<ClientJSON | null>(null);
     const words = t.portal;
 
     if (status === 'signedOut') return <Navigate to={to('login')} replace />;
@@ -115,30 +163,7 @@ export default function PortalView() {
                             </div>
 
                             {account.role === 'admin' ? (
-                                <>
-                                    {/* ---------- me: my inbox, or one client's portal as they see it ---------- */}
-                                    <div className="mt-8">
-                                        <ClientPicker client={viewing} onPick={setViewing} />
-                                    </div>
-                                    {viewing === null ? (
-                                        // new leads first, then what existing clients asked for
-                                        <div className="mt-5 space-y-5">
-                                            <PlanInbox />
-                                            <RequestInbox />
-                                        </div>
-                                    ) : (
-                                        <>
-                                            <p role="status" className="mt-5 border border-line bg-paper-bright px-4 py-3 text-sm">
-                                                {words.viewAs.noticeStart} <strong className="font-medium">{viewing.businessName}</strong> {words.viewAs.noticeEnd}
-                                            </p>
-                                            {/* key: picking a different client throws these cards away and builds fresh
-                                                ones, so nothing from the last client lingers while the new one loads */}
-                                            <div className="mt-5">
-                                                <ClientCards key={viewing.id} account={viewing} viewAs={viewing.id} />
-                                            </div>
-                                        </>
-                                    )}
-                                </>
+                                <AdminPortal />
                             ) : (
                                 /* ---------- a client: their own cards ---------- */
                                 <div className="mt-10">

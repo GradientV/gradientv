@@ -21,10 +21,34 @@ export type AccountJSON = {
     siteSendsData: boolean;
 };
 
-/** one row of the admin's list of clients (GET /api/admin/clients), for the "view as" menu */
+/** one client login on the admin's page (GET /api/admin/clients): the "view as" menu and the list of clients */
 export type ClientJSON = AccountJSON & {
     /** false until they open their invite link and pick a password */
     hasSignedUp: boolean;
+    /** their site's project name on Vercel, where the stats come from */
+    vercelProject: string | null;
+    /** when the link they were sent stops working (an ISO date, and it may have passed), or null when there isn't one */
+    inviteExpiresAt: string | null;
+    /** true once i removed them. they can't sign in until they're restored */
+    isRemoved: boolean;
+    /** how much is saved under this login. two logins for one business each have their own */
+    holds: { requests: number; assessments: number; subscribers: number };
+};
+
+/** what the "Add client" form sends (POST /api/admin/clients) */
+export type NewClientBody = {
+    businessName: string;
+    email: string;
+    vercelProject?: string;
+};
+
+/** what the edit form sends (PATCH /api/admin/clients/:id). the email can't be changed: it's what they sign in with */
+export type ClientChangesBody = Partial<Pick<NewClientBody, 'businessName' | 'vercelProject'>>;
+
+/** the answer to adding a client or asking for a new link. the token is in this one answer and nowhere else */
+export type NewInviteJSON = {
+    client: ClientJSON;
+    token: string;
 };
 
 /** whose login an invite link is for (POST /api/auth/invite) */

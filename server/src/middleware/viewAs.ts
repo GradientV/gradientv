@@ -7,9 +7,9 @@
 // exception, so it's strict:
 //   only the admin login may use it. anyone else gets a 403, not a peek
 //   only for reading (GET). nothing can be sent or changed as somebody else
-//   only clients can be viewed, not another admin
+//   only clients can be viewed, not another admin, and not a client who was removed
 import type { NextFunction, Request, Response } from 'express';
-import { Account } from '../models/Account.js';
+import { Account, NOT_REMOVED } from '../models/Account.js';
 import { HttpError } from './errorHandlers.js';
 import { accountOf } from './requireAuth.js';
 
@@ -23,7 +23,7 @@ export async function viewAs(req: Request, _res: Response, next: NextFunction): 
     // ?as=one&as=two arrives as a list. an id is one piece of text
     if (typeof id !== 'string') throw new HttpError(400, 'as has to be one client id.');
 
-    const client = await Account.findOne({ _id: id, role: 'client' });
+    const client = await Account.findOne({ _id: id, role: 'client', ...NOT_REMOVED });
     if (client === null) throw new HttpError(404, 'There is no client with that id.');
 
     // who is really signed in, in case a route ever needs to know

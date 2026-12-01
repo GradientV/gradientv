@@ -20,12 +20,19 @@ export function toAccountJSON(account: AccountLike): AccountJSON {
     };
 }
 
-/** one row of my list of clients: the same as above, plus what tells two logins of one business apart */
-export function toClientJSON(account: AccountLike & Pick<AccountFields, 'passwordHash'>): ClientJSON {
+type ClientLike = AccountLike & Pick<AccountFields, 'passwordHash' | 'vercelProject' | 'inviteHash' | 'inviteExpiresAt' | 'removedAt'>;
+
+/** one client on my admin page: the same as above, plus where their link stands and what their login holds */
+export function toClientJSON(account: ClientLike, holds: ClientJSON['holds']): ClientJSON {
     return {
         ...toAccountJSON(account),
         // false until they open their invite link and pick a password
-        hasSignedUp: Boolean(account.passwordHash)
+        hasSignedUp: Boolean(account.passwordHash),
+        vercelProject: account.vercelProject ?? null,
+        // only when a link is waiting. that there is one, and until when. never the link
+        inviteExpiresAt: account.inviteHash && account.inviteExpiresAt ? account.inviteExpiresAt.toISOString() : null,
+        isRemoved: Boolean(account.removedAt),
+        holds
     };
 }
 

@@ -27,7 +27,7 @@ import path from 'node:path';
 import mongoose from 'mongoose';
 import { connectDatabase } from '../src/db.js';
 import { messageOf } from '../src/middleware/errorHandlers.js';
-import { Account, type AccountDocument } from '../src/models/Account.js';
+import { Account, NOT_REMOVED, type AccountDocument } from '../src/models/Account.js';
 import { AssessmentResult } from '../src/models/AssessmentResult.js';
 import { Subscriber } from '../src/models/Subscriber.js';
 import { addSubscriber, cleanAssessment, cleanSubscriber } from '../src/services/siteData.js';
@@ -70,7 +70,7 @@ try {
 
     await connectDatabase();
     sayWhichDatabase(isLive);
-    const account = await Account.findOne({ email: email.trim().toLowerCase() });
+    const account = await Account.findOne({ email: email.trim().toLowerCase(), ...NOT_REMOVED });
     if (account === null) throw new Error(`there is no login for ${email}. Make it first with npm run add-client`);
 
     let added = 0;

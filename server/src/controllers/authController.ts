@@ -3,7 +3,7 @@
 // ask the models, send back a DTO. none of them catch errors (see errorHandlers)
 import type { Request, Response } from 'express';
 import type { AccountJSON, InviteJSON } from '../../../shared/portal.js';
-import { Account, type AccountDocument } from '../models/Account.js';
+import { Account, NOT_REMOVED, type AccountDocument } from '../models/Account.js';
 import { Session } from '../models/Session.js';
 import { toAccountJSON, toInviteJSON } from '../dto/accountDTO.js';
 import { HttpError } from '../middleware/errorHandlers.js';
@@ -23,7 +23,8 @@ export async function login(req: Request, res: Response<AccountJSON>): Promise<v
         throw new HttpError(400, 'Send an email and a password.');
     }
 
-    const account = await Account.findOne({ email: email.trim().toLowerCase() });
+    // a removed login isn't found, so it gets exactly what an email nobody has gets
+    const account = await Account.findOne({ email: email.trim().toLowerCase(), ...NOT_REMOVED });
 
     if (account?.lockedUntil && account.lockedUntil > new Date()) {
         throw new HttpError(429, `Too many wrong passwords. Try again in ${LOCK_MINUTES} minutes.`);

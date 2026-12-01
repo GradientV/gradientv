@@ -1,4 +1,5 @@
-// the admin's list of clients: what the "view as" menu is made from
+// the admin's list of clients: what the "view as" menu and the Clients card are made from
+// (adding, removing and restoring one is in clients.test.ts)
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { inviteAccount } from '../src/services/accounts.js';
@@ -23,12 +24,13 @@ describe('GET /api/admin/clients', () => {
         // invited, but hasn't picked a password yet
         const { account: books } = await inviteAccount({ businessName: 'Harbor Books', email: 'harbor@example.com' });
 
+        const NOTHING = { requests: 0, assessments: 0, subscribers: 0 };
         const res = await (await signIn(admin)).get('/api/admin/clients').expect(200);
         // toEqual fails on any field that isn't listed here, so a password or key hash would show up
         expect(res.body).toEqual([
-            { id: idOf(bakery), businessName: 'Example Bakery', email: 'bakery@example.com', role: 'client', siteSendsData: true, hasSignedUp: true },
-            { id: idOf(books), businessName: 'Harbor Books', email: 'harbor@example.com', role: 'client', siteSendsData: false, hasSignedUp: false },
-            { id: idOf(dental), businessName: 'Maple Dental', email: 'maple@example.com', role: 'client', siteSendsData: false, hasSignedUp: true }
+            { id: idOf(bakery), businessName: 'Example Bakery', email: 'bakery@example.com', role: 'client', siteSendsData: true, hasSignedUp: true, vercelProject: null, inviteExpiresAt: null, isRemoved: false, holds: NOTHING },
+            { id: idOf(books), businessName: 'Harbor Books', email: 'harbor@example.com', role: 'client', siteSendsData: false, hasSignedUp: false, vercelProject: null, inviteExpiresAt: books.inviteExpiresAt?.toISOString(), isRemoved: false, holds: NOTHING },
+            { id: idOf(dental), businessName: 'Maple Dental', email: 'maple@example.com', role: 'client', siteSendsData: false, hasSignedUp: true, vercelProject: null, inviteExpiresAt: null, isRemoved: false, holds: NOTHING }
         ]);
     });
 });

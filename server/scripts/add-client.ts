@@ -8,7 +8,9 @@
 // it prints a link. send that to the client: it lets them pick their own password,
 // it works once, and it stops working after 7 days. i never see or pick their password.
 // running this again with the same email makes a fresh link, which is also how a
-// forgotten password gets fixed
+// forgotten password gets fixed.
+// for a client, the admin page on the portal does all of this with buttons.
+// this is for an admin login, starting with the first one
 //
 // by itself this makes the login in the database on my laptop, for testing.
 // add --live to make it in the real one (Atlas), the one gradientv.com uses:
@@ -39,13 +41,14 @@ try {
     await connectDatabase();
     sayWhichDatabase(isLive);
 
-    const { account, token, isNew } = await inviteAccount({
+    const { account, token, isNew, wasRemoved } = await inviteAccount({
         businessName,
         email,
         vercelProject,
         role: isAdmin ? 'admin' : undefined
     });
 
+    if (wasRemoved) console.log(`${account.email} had been removed. It's back, with everything it had.`);
     console.log(isNew ? `Made a login for ${account.businessName} (${account.email}).` : `${account.email} already had a login. Here is a fresh link for it.`);
     console.log(`\nSend them this. It works once, for ${INVITE_DAYS} days:\n`);
     // the token goes after a # so it never reaches a server log. the page reads it from there

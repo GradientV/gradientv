@@ -19,6 +19,7 @@ export type AccountFields = {
     inviteExpiresAt: Date | null;
     failedLogins: number;
     lockedUntil: Date | null;
+    removedAt: Date | null;
     createdAt: Date;
     updatedAt: Date;
 };
@@ -47,8 +48,16 @@ const accountSchema = new mongoose.Schema<AccountFields>({
 
     // wrong passwords in a row, and until when signing in is paused because of them
     failedLogins: { type: Number, default: 0 },
-    lockedUntil: { type: Date, default: null }
+    lockedUntil: { type: Date, default: null },
+
+    // when i removed this client, or null. a removed login stays in the database and keeps
+    // everything it holds, but nothing finds it until it's restored (services/clients.ts)
+    removedAt: { type: Date, default: null }
 }, { timestamps: true });
+
+// goes in every query that lets somebody in or looks somebody up, so a removed login isn't found.
+// null also matches the accounts made before removedAt existed
+export const NOT_REMOVED = { removedAt: null };
 
 export const Account = mongoose.model<AccountFields>('Account', accountSchema);
 

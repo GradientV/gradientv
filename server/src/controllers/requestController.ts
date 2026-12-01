@@ -3,6 +3,7 @@
 // that's the only place "which client is this" ever comes from
 import type { Request, Response } from 'express';
 import type { InboxJSON, RequestJSON } from '../../../shared/portal.js';
+import { Account } from '../models/Account.js';
 import { ChangeRequest, isStatus, MESSAGE_MAX, STATUSES } from '../models/ChangeRequest.js';
 import { toInboxJSON, toRequestJSON } from '../dto/requestDTO.js';
 import { HttpError } from '../middleware/errorHandlers.js';
@@ -18,12 +19,14 @@ type Owner = { businessName: string; email: string } | null;
 
 /**
  * GET /api/requests -> newest first
- * a client gets their own. i get everyone's, with the business name on each
+ * a client gets their own. i get everyone's, with the business name on each,
+ * except from clients i removed. those come back if the client does
  */
 export async function listRequests(req: Request, res: Response<RequestJSON[] | InboxJSON[]>): Promise<void> {
     const account = accountOf(req);
     if (account.role === 'admin') {
-        const everything = await ChangeRequest.find().sort('-createdAt').populate<{ account: Owner }>('account', 'businessName email').lean();
+        const removed = await Account.find({ removedAt: { $ne: null } }).select('_id').lean();
+        const everything = await ChangeRequest.find({ account: { $nin: removed.map((client) => client._id) } }).sort('-createdAt').populate<{ account: Owner }>('account', 'businessName email').lean();
         res.json(everything.map(toInboxJSON));
         return;
     }

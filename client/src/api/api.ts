@@ -11,10 +11,13 @@
 import type {
     AccountJSON,
     AssessmentSummaryJSON,
+    ClientChangesBody,
     ClientJSON,
     ErrorJSON,
     InboxJSON,
     InviteJSON,
+    NewClientBody,
+    NewInviteJSON,
     PlanJSON,
     PlanRequestBody,
     RequestJSON,
@@ -101,7 +104,7 @@ export function setPassword(token: string, password: string): Promise<AccountJSO
 // with it the server answers as it would for that client. it only does that for the
 // admin login, and only for reading. anyone else who tries gets a 403
 
-/** every client login, by name */
+/** every client login, by name. the removed ones are in here too, marked isRemoved */
 export function listClients(): Promise<ClientJSON[]> {
     return send('GET', '/api/admin/clients');
 }
@@ -110,6 +113,33 @@ export function listClients(): Promise<ClientJSON[]> {
 function asClient(url: string, viewAs?: string): string {
     if (!viewAs) return url;
     return `${url}${url.includes('?') ? '&' : '?'}as=${encodeURIComponent(viewAs)}`;
+}
+
+// ---------- adding, editing and removing clients (admin only) ----------
+
+/** the new client, and the token for their link. it's the only time the token is sent */
+export function addClient(client: NewClientBody): Promise<NewInviteJSON> {
+    return send('POST', '/api/admin/clients', client);
+}
+
+/** the client with its changes */
+export function updateClient(id: string, changes: ClientChangesBody): Promise<ClientJSON> {
+    return send('PATCH', `/api/admin/clients/${id}`, changes);
+}
+
+/** the client, and the token for a fresh link. any earlier link of theirs stops working */
+export function renewInvite(id: string): Promise<NewInviteJSON> {
+    return send('POST', `/api/admin/clients/${id}/invite`);
+}
+
+/** the client, now removed. nothing is erased, so restoreClient undoes it */
+export function removeClient(id: string): Promise<ClientJSON> {
+    return send('DELETE', `/api/admin/clients/${id}`);
+}
+
+/** the client, back with everything they had */
+export function restoreClient(id: string): Promise<ClientJSON> {
+    return send('POST', `/api/admin/clients/${id}/restore`);
 }
 
 // ---------- the request box ----------

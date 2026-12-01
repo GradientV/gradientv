@@ -7,13 +7,13 @@
 // which only this file and requireSiteKey set. (one exception, for me only and only
 // for looking: viewAs.ts)
 import type { NextFunction, Request, Response } from 'express';
-import { Account, type AccountDocument } from '../models/Account.js';
+import { Account, NOT_REMOVED, type AccountDocument } from '../models/Account.js';
 import { findSession } from '../services/sessions.js';
 import { HttpError } from './errorHandlers.js';
 
 export async function requireAuth(req: Request, _res: Response, next: NextFunction): Promise<void> {
     const session = await findSession(req);
-    const account = session && await Account.findById(session.account);
+    const account = session && await Account.findOne({ _id: session.account, ...NOT_REMOVED });
     if (!account) throw new HttpError(401, 'Sign in to see this.');
 
     req.account = account;

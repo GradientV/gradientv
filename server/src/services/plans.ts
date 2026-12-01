@@ -4,9 +4,7 @@
 import type { PackageId } from '../../../shared/portal.js';
 import { HttpError } from '../middleware/errorHandlers.js';
 import { isPackageId, PACKAGE_IDS, PLAN_LIMITS, PLAN_LOCALES } from '../models/PlanRequest.js';
-
-// "something @ something . something", no spaces. the real test of an address is whether mail arrives
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { EMAIL_PATTERN, optional, required } from './fields.js';
 
 /** a plan after the checks. the optional fields are left out when they were empty */
 export type CleanPlan = {
@@ -19,22 +17,6 @@ export type CleanPlan = {
     message?: string;
     locale: string;
 };
-
-/** a field that may be left empty. missing, null and '' all mean "not given" */
-function optional(value: unknown, field: string, max: number): string | undefined {
-    if (value == null) return undefined;
-    if (typeof value !== 'string') throw new HttpError(400, `${field} has to be text.`);
-    const text = value.trim();
-    if (text.length > max) throw new HttpError(400, `${field} has to be ${max} characters at most.`);
-    return text || undefined;
-}
-
-/** a field that has to be there */
-function required(value: unknown, field: string, max: number): string {
-    const text = optional(value, field, max);
-    if (text === undefined) throw new HttpError(400, `${field} is missing.`);
-    return text;
-}
 
 /** Checks one plan request. Throws a 400 that says what is wrong with it. */
 export function cleanPlan(body: Record<string, unknown>): CleanPlan {

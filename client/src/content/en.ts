@@ -436,6 +436,77 @@ const en = {
             // the languages the form can be filled in, so i know which one to answer in
             languages: { en: 'English', es: 'Spanish', zh: 'Chinese' } as Record<string, string>
         },
+        // admin only: the clients themselves, adding, editing and removing them
+        clients: {
+            heading: 'Clients',
+            intro: 'Everyone who can sign in to the portal.',
+            loading: 'Loading clients…',
+            empty: 'No clients yet.',
+            add: 'Add client',
+            edit: 'Edit',
+            newLink: 'New link',
+            remove: 'Remove',
+            restore: 'Restore',
+            removedHeading: 'Removed clients',
+            // where their sign-in stands. a date goes after the ones that end in "until" or "on"
+            signedUp: 'Signed up',
+            noLink: 'Has not signed up, and has no invite waiting',
+            linkUntil: 'Has not signed up yet. Their invite works until',
+            linkExpired: 'Never signed up. Their invite expired on',
+            newLinkUntil: 'A link to change their password works until',
+            // what their login holds
+            requests: (count: number): string => (count === 1 ? '1 request' : `${count} requests`),
+            assessments: (count: number): string => (count === 1 ? '1 assessment' : `${count} assessments`),
+            subscribers: (count: number): string => (count === 1 ? '1 signup' : `${count} signups`),
+            siteSendsData: 'their website sends data here',
+            statsFrom: 'stats from',
+            noStats: 'no stats set up',
+            removedNotice: (name: string, email: string): string => `Removed ${name} (${email}). They're under Removed clients if you want them back.`,
+            restoredNotice: (name: string, email: string): string => `Restored ${name} (${email}). Their old password works again.`,
+            form: {
+                businessName: 'Business name',
+                email: 'Email they will sign in with',
+                vercelProject: 'Vercel project (optional)',
+                projectHint: "Its name on Vercel, like example-cafe. Their stats come from it.",
+                submit: 'Add and get their link',
+                sending: 'Adding…',
+                save: 'Save',
+                saving: 'Saving…',
+                cancel: 'Cancel'
+            },
+            confirm: {
+                remove: 'Remove',
+                what: "They're signed out and can't sign in, and their requests leave your inbox. Nothing is erased, and you can restore them.",
+                siteWarning: 'Their website sends data here. While they are removed it is turned away, and anything sent in that time is lost.',
+                yes: 'Yes, remove',
+                removing: 'Removing…',
+                no: 'Keep'
+            },
+            link: {
+                label: 'Their link',
+                sendTo: 'Send this to',
+                // a date goes after this one
+                worksUntil: 'It lets them choose a password, works once, and stops working on',
+                onlyTime: 'This is the only time it is shown.',
+                copy: 'Copy link',
+                copied: 'Copied.',
+                copyFailed: 'Could not copy. The link is selected, so copy it from there.',
+                email: 'Write the email',
+                done: 'Done',
+                subject: 'Your GradientV client portal',
+                body: (name: string, link: string, until: string): string => [
+                    'Hi!',
+                    '',
+                    `Here is the link to set up the client portal for ${name}:`,
+                    '',
+                    link,
+                    '',
+                    `It lets you choose a password. It works once, until ${until}. After that, sign in at gradientv.com with Client login.`,
+                    '',
+                    'In the portal you can send us changes for your website and see how many people are visiting it.'
+                ].join('\n')
+            }
+        },
         // admin only: the menu for looking at a client's portal the way they see it
         viewAs: {
             label: 'View as',
