@@ -56,7 +56,7 @@ export const CLIENTS = [
         href: 'https://www.sarilingatinnyc.com/',
         about: 'Website for a Filipino restaurant and grocery in Elmhurst, Queens',
         logo: '/images/clients/sarilingatin.png',
-        width: 1000,
-        height: 192
+        width: 1200,
+        height: 895
     }
 ];
