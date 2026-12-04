@@ -58,5 +58,14 @@ export const CLIENTS = [
         logo: '/images/clients/sarilingatin.png',
         width: 1200,
         height: 895
+    },
+    {
+        name: 'Lulu’s Nails & Spa',
+        href: 'https://www.lulusnailsandspa.com/',
+        about: 'Website in English and Spanish for a nail salon in Middle Village, Queens',
+        // their name set in type, the way their own site shows it, until they have a logo file
+        logo: '/images/clients/lulusnailsandspa.png',
+        width: 992,
+        height: 482
     }
 ];
